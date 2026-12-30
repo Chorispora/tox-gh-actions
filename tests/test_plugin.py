@@ -2,6 +2,7 @@ from typing import Any, Dict, Iterable, List, Tuple
 
 import pytest
 from pytest_mock import MockerFixture
+from tox.report import HandledError
 
 from tox_gh_actions import plugin
 
@@ -315,3 +316,8 @@ def test_is_running_on_actions(
 ) -> None:
     mocker.patch("tox_gh_actions.plugin.os.environ", environ)
     assert plugin.is_running_on_actions() == expected
+
+
+def test_invalid_factor_mapping() -> None:
+    with pytest.raises(HandledError, match="line 2: expected 'key: factors'"):
+        plugin.parse_factors_dict("3.11: py311\n3.12 = py312")

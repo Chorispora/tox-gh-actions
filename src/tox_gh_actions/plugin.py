@@ -14,6 +14,7 @@ from tox.config.sets import ConfigSet, CoreConfigSet
 from tox.config.types import EnvList
 from tox.execute.api import Outcome
 from tox.plugin import impl
+from tox.report import HandledError
 from tox.session.state import State
 from tox.tox_env.api import ToxEnv
 
@@ -279,6 +280,15 @@ def parse_dict(value: str) -> Dict[str, str]:
             '3.5': 'py{35,36}',
         }
     """
-    lines = [line.strip() for line in value.strip().splitlines()]
-    pairs = [line.split(":", 1) for line in lines if line]
-    return dict((k.strip(), v.strip()) for k, v in pairs)
+    result = {}
+    for lineno, line in enumerate(value.strip().splitlines(), 1):
+        if not line.strip():
+            continue
+        key, separator, factors = line.partition(":")
+        if not separator:
+            raise HandledError(
+                f"Invalid tox-gh-actions mapping on line {lineno}: "
+                "expected 'key: factors'"
+            )
+        result[key.strip()] = factors.strip()
+    return result
